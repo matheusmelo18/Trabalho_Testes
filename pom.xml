@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>br.pucrs.vvs</groupId>
+    <artifactId>mutation-testing-demo</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Mutation Testing Demo — VVS PUCRS</name>
+    <description>
+        Projeto de demonstração de teste de mutação com PITest para a disciplina
+        de Verificação e Validação de Software — PUCRS 2026/1.
+    </description>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Versões das dependências -->
+        <junit.version>5.10.2</junit.version>
+        <pitest.version>1.15.3</pitest.version>
+        <pitest-junit5.version>1.2.1</pitest-junit5.version>
+    </properties>
+
+    <dependencies>
+        <!-- JUnit 5 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- Plugin do Maven para rodar testes JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+
+            <!-- ============================================
+                 PITest — Ferramenta de Teste de Mutação
+                 ============================================
+                 Execução:
+                   mvn test-compile org.pitest:pitest-maven:mutationCoverage
+                 
+                 Relatório gerado em:
+                   target/pit-reports/index.html
+            -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+
+                <dependencies>
+                    <!-- Necessário para PITest funcionar com JUnit 5 -->
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5.version}</version>
+                    </dependency>
+                </dependencies>
+
+                <configuration>
+                    <!-- Pacotes alvo da análise de mutação -->
+                    <targetClasses>
+                        <param>br.pucrs.vvs.*</param>
+                    </targetClasses>
+
+                    <!-- Pacote onde estão os testes -->
+                    <targetTests>
+                        <param>br.pucrs.vvs.*</param>
+                    </targetTests>
+
+                    <mutators>
+                        <mutator>CONDITIONALS_BOUNDARY</mutator>
+                        <mutator>NEGATE_CONDITIONALS</mutator>
+                        <mutator>MATH</mutator>
+                        <mutator>INCREMENTS</mutator>
+                        <mutator>INVERT_NEGS</mutator>
+                        <mutator>RETURN_VALS</mutator>
+                        <mutator>VOID_METHOD_CALLS</mutator>
+                    </mutators>
+
+                    <!-- Exige ao menos 80% de mutantes mortos para o build não falhar -->
+                    <mutationThreshold>80</mutationThreshold>
+
+                    <!-- Relatório em HTML + XML -->
+                    <outputFormats>
+                        <outputFormat>HTML</outputFormat>
+                        <outputFormat>XML</outputFormat>
+                    </outputFormats>
+
+                    <!-- Exibe resumo no console ao final -->
+                    <verbose>false</verbose>
+                    <timestampedReports>false</timestampedReports>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
